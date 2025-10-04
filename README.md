@@ -45,5 +45,5 @@ A comprehensive full-stack web application for store ratings and reviews built w
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/ratings-platform.git
+git clone https://github.com/Mridul-Tilwaliya/ratings-platform.git
 cd ratings-platform
