@@ -1,0 +1,82 @@
+// backend/prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STORE_OWNER
+  USER
+}
+
+model User {
+  id                String   @id @default(uuid())
+  name              String   @db.VarChar(60)
+  email             String   @unique @db.VarChar(255)
+  password          String
+  address           String?  @db.VarChar(400)
+  role              UserRole @default(USER)
+  emailVerified     Boolean  @default(false)
+  verificationToken String?
+  resetToken        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  ownedStores StoreOwner[]
+  ratings     Rating[]
+
+  @@map("users")
+}
+
+model Store {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(255)
+  address   String   @db.VarChar(400)
+  createdAt DateTime @default(now())
+
+  // Relations
+  owners  StoreOwner[]
+  ratings Rating[]
+
+  @@map("stores")
+}
+
+model StoreOwner {
+  id      String @id @default(uuid())
+  userId  String
+  storeId String
+
+  // Relations
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, storeId])
+  @@map("store_owners")
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  rating    Int      // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId  String
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  storeId String
+  store   Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storeId])
+  @@map("ratings")
+}
